@@ -1,0 +1,115 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/29 16:08:04 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: Hadoop home directory D:\daima\spark-winutils-3.3.1-master\spark-winutils-3.3.1-master\hadoop-3.2.1 does not exist -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/29 16:08:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 2) / 2]
+
+[Stage 0:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 1:>                                                          (0 + 2) / 2]
+
+[Stage 1:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 2:>                                                          (0 + 2) / 2]
+
+                                                                                
+
+[Stage 3:>                                                          (0 + 2) / 2]
+
+[Stage 3:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 4:>                                                          (0 + 2) / 2]
+
+                                                                                
+
+[Stage 5:>                                                          (0 + 2) / 2]
+
+[Stage 5:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 6:>                                                          (0 + 2) / 2]
+
+[Stage 6:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 7:>                                                          (0 + 2) / 2]
+
+[Stage 7:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 8:>                                                          (0 + 2) / 2]
+
+[Stage 8:=============================>                             (1 + 1) / 2]
+
+                                                                                
+
+[Stage 9:>                                                          (0 + 2) / 2]
+
+                                                                                
+
+[Stage 10:>                                                         (0 + 2) / 2]
+
+[Stage 10:=============================>                            (1 + 1) / 2]
+
+                                                                                
+
+[Stage 11:>                                                         (0 + 2) / 2]
+
+[Stage 11:=============================>                            (1 + 1) / 2]
+
+                                                                                
+
+[Stage 12:>                                                         (0 + 2) / 2]
+
+                                                                                
+26/12/29 16:08:36 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 18:>                 (0 + 2) / 2][Stage 19:>                 (0 + 0) / 2]
+
+[Stage 18:=========>        (1 + 1) / 2][Stage 19:>                 (0 + 1) / 2]
+
+                                                                                
+
+[Stage 19:>                                                         (0 + 2) / 2]
+
+[Stage 19:=============================>                            (1 + 1) / 2]
+
+[Stage 27:>                                                         (0 + 2) / 2]
+
+[Stage 27:=============================>                            (1 + 1) / 2]
+
+[Stage 31:>                                                         (0 + 2) / 4]
+
+[Stage 31:==============>                                           (1 + 2) / 4]
+
+[Stage 31:=============================>                            (2 + 2) / 4]
+
+[Stage 31:===========================================>              (3 + 1) / 4]
+
+                                                                                
+
+[Stage 33:>                                                         (0 + 2) / 4]
+
+[Stage 33:==============>                                           (1 + 2) / 4]
+
+[Stage 33:=============================>                            (2 + 2) / 4]
+
+[Stage 33:===========================================>              (3 + 1) / 4]
+
+                                                                                
+2026-12-01: ODS 10000 = VALID 9620 + DIRTY 380
+成功: 已终止 PID 9612 (属于 PID 1448 子进程)的进程。
+成功: 已终止 PID 1448 (属于 PID 31256 子进程)的进程。
+成功: 已终止 PID 31256 (属于 PID 15620 子进程)的进程。

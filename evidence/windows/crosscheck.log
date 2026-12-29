@@ -1,0 +1,2 @@
+PASS: sample, full baseline and both reruns have matching per-day row fingerprints, cents, dimensions and reasons
+PASS: Windows unchanged non-target files: 48

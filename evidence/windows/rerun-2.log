@@ -1,0 +1,51 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/29 16:11:09 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: Hadoop home directory D:\daima\spark-winutils-3.3.1-master\spark-winutils-3.3.1-master\hadoop-3.2.1 does not exist -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/29 16:11:10 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+26/12/29 16:11:15 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+
+[Stage 6:>                                                          (0 + 1) / 1]
+
+[Stage 6:>                  (0 + 1) / 1][Stage 7:>                  (0 + 1) / 1]
+
+                                                                                
+
+[Stage 7:>                                                          (0 + 1) / 1]
+
+[Stage 9:>                                                          (0 + 2) / 8]
+
+[Stage 9:==============>                                            (2 + 2) / 8]
+
+[Stage 9:============================================>              (6 + 2) / 8]
+
+[Stage 15:>                                                         (0 + 1) / 1]
+
+[Stage 19:>                                                         (0 + 2) / 4]
+
+[Stage 19:==============>                                           (1 + 2) / 4]
+
+[Stage 19:=============================>                            (2 + 2) / 4]
+
+[Stage 19:===========================================>              (3 + 1) / 4]
+
+                                                                                
+
+[Stage 21:>                                                         (0 + 2) / 4]
+
+[Stage 21:==============>                                           (1 + 2) / 4]
+
+[Stage 21:=============================>                            (2 + 2) / 4]
+
+[Stage 21:===========================================>              (3 + 1) / 4]
+
+                                                                                
+2026-12-03: ODS 80000 = VALID 76960 + DIRTY 3040
+成功: 已终止 PID 44372 (属于 PID 40480 子进程)的进程。
+成功: 已终止 PID 40480 (属于 PID 7176 子进程)的进程。
+成功: 已终止 PID 7176 (属于 PID 6964 子进程)的进程。

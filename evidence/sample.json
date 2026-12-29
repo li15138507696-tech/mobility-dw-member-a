@@ -1,0 +1,76 @@
+{
+  "partitions": {
+    "ods_order": {
+      "2026-12-01": {
+        "rows": 10000,
+        "fare_cents": 69544969,
+        "row_xor": "2720950291083530873",
+        "row_hash_sum": "91893380255262829775113"
+      }
+    },
+    "dwd_order_detail": {
+      "2026-12-01": {
+        "rows": 9620,
+        "fare_cents": 67019259,
+        "row_xor": "12506012978164879836",
+        "row_hash_sum": "88234531953292812514182"
+      }
+    },
+    "dwd_order_dirty": {
+      "2026-12-01": {
+        "rows": 380,
+        "fare_cents": 2525710,
+        "row_xor": "17497288498057676510",
+        "row_hash_sum": "3447083715588577758534"
+      }
+    }
+  },
+  "dimensions": {
+    "ods_driver": {
+      "2026-12-01": 6000
+    },
+    "ods_passenger": {
+      "2026-12-01": 50000
+    },
+    "ods_region": {
+      "2026-12-01": 40
+    }
+  },
+  "dirty_reasons": {
+    "2026-12-01": {
+      "DUPLICATE_ORDER_ID": 100,
+      "INVALID_FARE_OR_DIST": 80,
+      "NULL_KEY_FIELD": 80,
+      "TIME_INVERSION": 70,
+      "UNKNOWN_REGION": 50
+    }
+  },
+  "peak_ratio": 2.8138597904915392,
+  "morning_tide": 0.7818261633011413,
+  "evening_tide": 0.7981497056349874,
+  "checks": {
+    "ods_driver_unique": true,
+    "ods_passenger_unique": true,
+    "ods_region_unique": true,
+    "conservation": true,
+    "five_injections": true,
+    "valid_ids": true,
+    "latest_duplicate": true,
+    "derived_fields": true,
+    "valid_fare_time": true,
+    "region_matches": true,
+    "peak_demand": true,
+    "tidal_routes": true,
+    "dimension_sizes": true
+  },
+  "untouched_files": {
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-00000-b0e2bda2-bbd0-4e6a-81e0-c5851b96f67b.c000.snappy.parquet": "2ffea68a34326a317e00b705d4dceefdb601c0c8d62a03b10b02e22087d8c7e5",
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-00001-b0e2bda2-bbd0-4e6a-81e0-c5851b96f67b.c000.snappy.parquet": "2ebcd50188856addcff7d7c91c5f3bea737b903d4681c297a0c699e51a1e526c",
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-00002-b0e2bda2-bbd0-4e6a-81e0-c5851b96f67b.c000.snappy.parquet": "4d957b9cb000042aedb038de9ca28095acfa545e37ff021a49ce4677500bf4b9",
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-00003-b0e2bda2-bbd0-4e6a-81e0-c5851b96f67b.c000.snappy.parquet": "8e1ac8d36a76fd140362487a848bd6ee3f9ccdb4def6422c4e1fba7420a80e9b",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-00000-5ea3d931-93eb-414f-bdc8-97cecc24ca12.c000.snappy.parquet": "4088064beeb4f6814fafb62b50728ea3686ff5928339a2998b7e65c155e77308",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-00001-5ea3d931-93eb-414f-bdc8-97cecc24ca12.c000.snappy.parquet": "975a3921d954ad2625cabb4979ba43c5722f85f856a5b7a3cadc80abfec107a6",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-00002-5ea3d931-93eb-414f-bdc8-97cecc24ca12.c000.snappy.parquet": "4d581b49dc4a8151e4517e31f16f52f9060113b23fea65f92917a12f7e13ac60",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-00003-5ea3d931-93eb-414f-bdc8-97cecc24ca12.c000.snappy.parquet": "38856247f0fd2767c36267ec292f106a6aa5e282b63a7127d2a7ddf7a260a66e"
+  }
+}
