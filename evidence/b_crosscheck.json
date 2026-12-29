@@ -1,0 +1,95 @@
+{
+  "root": "D:\\workbuddyhuancun\\2026-12-29-16-32-03\\mobility-dw-member-a\\sample\\data",
+  "dates": [
+    "2026-12-01"
+  ],
+  "passed": true,
+  "checks": [
+    {
+      "name": "cross_layer_total_gmv",
+      "passed": true,
+      "diff": []
+    },
+    {
+      "name": "cross_layer_total_orders",
+      "passed": true,
+      "diff": []
+    },
+    {
+      "name": "cross_layer_completed_orders",
+      "passed": true,
+      "diff": []
+    },
+    {
+      "name": "cross_layer_cancelled_orders",
+      "passed": true,
+      "diff": []
+    },
+    {
+      "name": "dws_region_hour_stats_parquet_partitions",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "dws_region_hour_stats_export_csv",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "dws_driver_day_stats_parquet_partitions",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "dws_driver_day_stats_export_csv",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_overview_daily_parquet_partitions",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_overview_daily_export_csv",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_peak_corridor_parquet_partitions",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_peak_corridor_export_csv",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_driver_tier_parquet_partitions",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_driver_tier_export_csv",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_cancel_attribution_parquet_partitions",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "ads_cancel_attribution_export_csv",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "idempotent_rerun_by_dt",
+      "passed": true,
+      "files_before": 16,
+      "files_after": 16
+    }
+  ]
+}

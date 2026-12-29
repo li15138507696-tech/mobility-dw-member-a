@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-29T17:35:03+08:00",
+  "spark_version": "4.0.5",
+  "backend": "windows",
+  "dt": "2026-12-01",
+  "experiments": {
+    "broadcast_join": {
+      "smj": {
+        "autoBroadcastJoinThreshold": "-1",
+        "explicit_broadcast_hint": false,
+        "join_operators": [
+          "SortMergeJoin"
+        ],
+        "elapsed_seconds": 4.659,
+        "rows": 1,
+        "shuffle": {
+          "shuffle read bytes": 755,
+          "shuffle write bytes": 755
+        },
+        "plan_file": "evidence/perf/plans/broadcast_smj.txt",
+        "shuffle_exchanges": 3
+      },
+      "bhj": {
+        "autoBroadcastJoinThreshold": "10485760",
+        "explicit_broadcast_hint": true,
+        "join_operators": [
+          "BroadcastHashJoin",
+          "BroadcastExchange"
+        ],
+        "elapsed_seconds": 3.758,
+        "rows": 1,
+        "shuffle": {
+          "shuffle read bytes": 755,
+          "shuffle write bytes": 755
+        },
+        "plan_file": "evidence/perf/plans/broadcast_bhj.txt",
+        "shuffle_exchanges": 1
+      }
+    },
+    "small_files": {
+      "before": {
+        "file_count": 198,
+        "total_bytes": 279548,
+        "avg_bytes": 1411.9,
+        "downstream_read_seconds": 3.954,
+        "shuffle_partitions": 200,
+        "aqe_coalesce": false,
+        "coalesce_n": 200,
+        "dir": "evidence/perf/small_files/before"
+      },
+      "after": {
+        "file_count": 1,
+        "total_bytes": 9999,
+        "avg_bytes": 9999.0,
+        "downstream_read_seconds": 1.031,
+        "shuffle_partitions": 8,
+        "aqe_coalesce": true,
+        "coalesce_n": 4,
+        "dir": "evidence/perf/small_files/after"
+      }
+    },
+    "pruning": {
+      "partition_filters": [],
+      "pushed_filters": [],
+      "read_schema": [],
+      "filter_conditions": [
+        "Condition : (isnotnull(dt#98) AND (dt#98 = 2026-12-01))"
+      ],
+      "project_output": [
+        "Output [24]: [order_id#75, passenger_id#76, driver_id#77, pickup_region_id#78, dropoff_region_id#79, order_status#80, create_time#81, accept_time#82, start_time#83, end_time#84, distance_km#85, fare_amount#86, vehicle_type#87, pickup_region_name#88, pickup_region_type#89, dropoff_region_name#90, dropoff_region_type#91, order_hour#92, is_peak_hour#93, wait_sec#94L, trip_sec#95L, is_completed#96, is_cancelled#97, dt#98]",
+        "Output [2]: [dt#98, fare_amount#86]"
+      ],
+      "selected_columns": [
+        "dt",
+        "order_hour",
+        "fare_amount",
+        "is_completed"
+      ],
+      "physical_partition_pruning": true,
+      "plan_file": "evidence/perf/plans/pruning.txt",
+      "note": "windows 后端物理只读 dt=<dt> 分区文件（Arrow），执行计划显示 `Filter (isnotnull(dt) AND dt = <dt>)` 与仅含所需列的 `Project`，等价于 Parquet 的 PartitionFilters / 列裁剪 ReadSchema；如需原生 PartitionFilters/PushedFilters 证据，在可用 Hadoop 环境用 --backend native 复跑。"
+    }
+  }
+}
