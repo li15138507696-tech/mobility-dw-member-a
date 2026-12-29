@@ -1,0 +1,76 @@
+{
+  "partitions": {
+    "ods_order": {
+      "2026-12-01": {
+        "rows": 10000,
+        "fare_cents": 69544969,
+        "row_xor": "2720950291083530873",
+        "row_hash_sum": "91893380255262829775113"
+      }
+    },
+    "dwd_order_detail": {
+      "2026-12-01": {
+        "rows": 9620,
+        "fare_cents": 67019259,
+        "row_xor": "12506012978164879836",
+        "row_hash_sum": "88234531953292812514182"
+      }
+    },
+    "dwd_order_dirty": {
+      "2026-12-01": {
+        "rows": 380,
+        "fare_cents": 2525710,
+        "row_xor": "17497288498057676510",
+        "row_hash_sum": "3447083715588577758534"
+      }
+    }
+  },
+  "dimensions": {
+    "ods_driver": {
+      "2026-12-01": 6000
+    },
+    "ods_passenger": {
+      "2026-12-01": 50000
+    },
+    "ods_region": {
+      "2026-12-01": 40
+    }
+  },
+  "dirty_reasons": {
+    "2026-12-01": {
+      "DUPLICATE_ORDER_ID": 100,
+      "INVALID_FARE_OR_DIST": 80,
+      "NULL_KEY_FIELD": 80,
+      "TIME_INVERSION": 70,
+      "UNKNOWN_REGION": 50
+    }
+  },
+  "peak_ratio": 2.8138597904915392,
+  "morning_tide": 0.7818261633011413,
+  "evening_tide": 0.7981497056349874,
+  "checks": {
+    "ods_driver_unique": true,
+    "ods_passenger_unique": true,
+    "ods_region_unique": true,
+    "conservation": true,
+    "five_injections": true,
+    "valid_ids": true,
+    "latest_duplicate": true,
+    "derived_fields": true,
+    "valid_fare_time": true,
+    "region_matches": true,
+    "peak_demand": true,
+    "tidal_routes": true,
+    "dimension_sizes": true
+  },
+  "untouched_files": {
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-0000-843d9a81df44479298b2891e863b3c30.parquet": "c8d40a56dcbc633ab2676e59aff4a1c77bfafa25f1917456db301112eb1b953b",
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-0001-4d47db1a458747d6867e3899a4eb224b.parquet": "6e9e5f18278a28eb649bc7b2a3c7b9f7ecbdedbdf2e3da6a9824e9446d972fbb",
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-0002-13cf423b4d6c4a718fc628137fa5b9d2.parquet": "69e2092bcbe557f25758cdcd8a7a5fc11003eaeb1ac4cf229c4c4088e92d3234",
+    "warehouse/dwd/dwd_order_detail/dt=2026-12-01/part-0003-64c612f53ea74ed4bd1be8d00d7ab768.parquet": "7624e05a1561e87ff636ed0db0f85c7c8c47844a900c058c6b32d16fbc691955",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-0000-398ce2b4ecb645e3840c8ade903e8148.parquet": "e89dc8595a944cd73c9416d8785a6a7d735d288ddcd12aeb5140f0766dbad329",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-0001-450ce60c890c4f1e92b55a1b23a88a5e.parquet": "a0dc141b541a6e7a3429e766b990e1c76ce0b30ed79c43787ebd09a8a78c85c3",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-0002-0b2c07de97b742f9b0e3d052d274aed5.parquet": "8810d9eb36ed08d12003a7f5c959e16028f57cdb43412c4af0507061ac71cbe4",
+    "warehouse/dwd/dwd_order_dirty/dt=2026-12-01/part-0003-09795c09b481426984633ea55c980de7.parquet": "c41a533eea656d2804e0f4b58e96c64aa060768643bf774fd82bfe9f8f2bb820"
+  }
+}

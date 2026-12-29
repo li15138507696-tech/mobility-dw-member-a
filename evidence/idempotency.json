@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "business_day": "2026-12-03",
+  "other_parquet_files_byte_identical": 48,
+  "snapshots": [
+    "baseline.json",
+    "rerun-1.json",
+    "rerun-2.json"
+  ]
+}

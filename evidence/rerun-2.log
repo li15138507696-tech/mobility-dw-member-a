@@ -1,0 +1,8 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/29 00:00:04 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/29 00:00:04 WARN MacAddressUtil: Failed to find a usable hardware address from the network interfaces; using random bytes: 7a:0f:bf:0e:a2:dd:82:29
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                26/12/29 00:00:12 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 11:>                                                         (0 + 4) / 8][Stage 11:=============================>                            (4 + 4) / 8][Stage 21:>                                                         (0 + 4) / 4]                                                                                2026-12-03: ODS 80000 = VALID 76960 + DIRTY 3040
