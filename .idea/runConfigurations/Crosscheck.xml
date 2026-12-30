@@ -1,0 +1,26 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Crosscheck" type="PythonConfigurationType" factoryName="Python">
+    <module name="mobility-dw-member-a" />
+    <option name="INTERPRETER_OPTIONS" value="" />
+    <option name="PARENT_ENVS" value="true" />
+    <envs>
+      <env name="JAVA_HOME" value="$PROJECT_DIR$\.member-a-runtime\jdk21" />
+      <env name="PYTHONPATH" value="$PROJECT_DIR$" />
+      <env name="SPARK_LOCAL_IP" value="127.0.0.1" />
+      <env name="PYSPARK_SUBMIT_ARGS" value="--master local[2] --driver-memory 2g --conf spark.task.maxFailures=1 --conf spark.speculation=false pyspark-shell" />
+    </envs>
+    <option name="SDK_HOME" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="IS_MODULE_SDK" value="true" />
+    <option name="ADD_CONTENT_ROOTS" value="true" />
+    <option name="ADD_SOURCE_ROOTS" value="true" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/dws_ads/crosscheck.py" />
+    <option name="PARAMETERS" value="--start-dt 2026-12-01 --end-dt 2026-12-07 --check-idempotent" />
+    <option name="SHOW_COMMAND_LINE" value="false" />
+    <option name="EMULATE_TERMINAL" value="false" />
+    <option name="MODULE_MODE" value="false" />
+    <option name="REDIRECT_INPUT" value="false" />
+    <option name="INPUT_FILE" value="" />
+    <method v="2" />
+  </configuration>
+</component>

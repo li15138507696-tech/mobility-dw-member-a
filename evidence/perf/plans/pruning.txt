@@ -1,0 +1,45 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan ExistingRDD (1)
+
+
+(1) Scan ExistingRDD
+Output [24]: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, pickup_region_name#155, pickup_region_type#156, dropoff_region_name#157, dropoff_region_type#158, order_hour#159, is_peak_hour#160, wait_sec#161L, trip_sec#162L, is_completed#163, is_cancelled#164, dt#165]
+Arguments: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, pickup_region_name#155, pickup_region_type#156, dropoff_region_name#157, dropoff_region_type#158, order_hour#159, is_peak_hour#160, wait_sec#161L, trip_sec#162L, is_completed#163, is_cancelled#164, dt#165], MapPartitionsRDD[73] at applySchemaToPythonRDD at NativeMethodAccessorImpl.java:0, ExistingRDD, UnknownPartitioning(0)
+
+(2) Filter
+Input [24]: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, pickup_region_name#155, pickup_region_type#156, dropoff_region_name#157, dropoff_region_type#158, order_hour#159, is_peak_hour#160, wait_sec#161L, trip_sec#162L, is_completed#163, is_cancelled#164, dt#165]
+Condition : (isnotnull(dt#165) AND (dt#165 = 2026-12-07))
+
+(3) Project
+Output [2]: [dt#165, fare_amount#153]
+Input [24]: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, pickup_region_name#155, pickup_region_type#156, dropoff_region_name#157, dropoff_region_type#158, order_hour#159, is_peak_hour#160, wait_sec#161L, trip_sec#162L, is_completed#163, is_cancelled#164, dt#165]
+
+(4) HashAggregate
+Input [2]: [dt#165, fare_amount#153]
+Keys [1]: [dt#165]
+Functions [1]: [partial_sum(fare_amount#153)]
+Aggregate Attributes [1]: [sum#172]
+Results [2]: [dt#165, sum#173]
+
+(5) Exchange
+Input [2]: [dt#165, sum#173]
+Arguments: hashpartitioning(dt#165, 8), ENSURE_REQUIREMENTS, [plan_id=483]
+
+(6) HashAggregate
+Input [2]: [dt#165, sum#173]
+Keys [1]: [dt#165]
+Functions [1]: [sum(fare_amount#153)]
+Aggregate Attributes [1]: [sum(fare_amount#153)#171]
+Results [2]: [dt#165, sum(fare_amount#153)#171 AS gmv#166]
+
+(7) AdaptiveSparkPlan
+Output [2]: [dt#165, gmv#166]
+Arguments: isFinalPlan=false
+
+
