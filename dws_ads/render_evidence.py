@@ -64,22 +64,47 @@ def fmt(n: float) -> str:
 def main() -> None:
     m = json.loads((PERF / "perf_metrics.json").read_text(encoding="utf-8"))
     cc = json.loads((EVID / "b_crosscheck.json").read_text(encoding="utf-8"))
-    dirty = EVID / "dirty_data_check.json"
-    dirty_note = "evidence/dirty_data_check.json 可读" if dirty.exists() else "evidence/dirty_data_check.json 缺失"
+    dirty_path = EVID / "dirty_data_check.json"
+    dirty = json.loads(dirty_path.read_text(encoding="utf-8")) if dirty_path.exists() else {}
     ex = m["experiments"]
     smj, bhj = ex["broadcast_join"]["smj"], ex["broadcast_join"]["bhj"]
     before, after = ex["small_files"]["before"], ex["small_files"]["after"]
     fb, fa = parquet_files("before"), parquet_files("after")
+    count_before = len(fb) if fb else before["file_count"]
+    count_after = len(fa) if fa else after["file_count"]
     checks = cc.get("checks", [])
     passed = sum(1 for c in checks if c.get("passed"))
 
+    def pct_drop(a, b) -> str:
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)) or not a:
+            return "-"
+        return f"↓ {(a - b) / a * 100:.1f}%"
+
     def file_list(files: list[Path], total: int, show: int = 6) -> str:
+        if not files:
+            return (f'<div class="more">仓库未保留 small_files 原始文件；'
+                    f'文件数与大小取自 perf_metrics.json 实测记录（共 {total} 个 .parquet）。</div>')
         rows = "".join(
             f'<div class="fn">{esc(f.parent.name)}/{esc(f.name[:46])}…  <span>{f.stat().st_size:,} B</span></div>'
             for f in files[:show]
         )
         more = f'<div class="more">… 其余 {total - len(files[:show])} 个文件（目录内共 {total} 个 .parquet）</div>' if total > show else ""
         return rows + more
+
+    dirty_rows = dirty.get("rows", {})
+    clean = dirty.get("detail_cleanliness_violations", {})
+    if dirty:
+        dirty_state = "通过" if dirty.get("passed") else "存在失败"
+        dirty_meta = (
+            f"脏数据守恒：<b>ODS {int(dirty_rows.get('ods', 0)):,} = VALID "
+            f"{int(dirty_rows.get('dwd_order_detail', 0)):,} + DIRTY "
+            f"{int(dirty_rows.get('dwd_order_dirty', 0)):,}</b>（{dirty_rows.get('dirty_pct', 0)}%），"
+            f"{len(dirty.get('dirty_by_reason', {}))} 类规则命中、"
+            f"{len(clean)} 项洁净度不变量{('全部为 0 / ' if clean and all(v == 0 for v in clean.values()) else '检查') + dirty_state}；"
+            f"evidence/dirty_data_check.json 可读。"
+        )
+    else:
+        dirty_meta = "evidence/dirty_data_check.json 缺失。"
 
     css = """
 :root{--ink:#1b2430;--sub:#5a6878;--line:#dfe5ec;--bg:#f6f8fb;--blue:#2563eb;--green:#0f9d58;--red:#d93025}
@@ -134,7 +159,7 @@ footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
 <h1>成员 B 答辩证据 · Spark 性能调优实测</h1>
 <div class="meta">第 81 题《出行主题数仓分层建设》 · Spark {esc(m['spark_version'])} · 后端 {esc(m['backend'])} · 业务日 {esc(m['dt'])} · 实测时间 {esc(m['generated_at'])}</div>
 </header>
-<div class="note"><b>说明</b>：本页由 <code>dws_ads/render_evidence.py</code> 直接渲染 <code>evidence/</code> 下的真实执行计划全文、真实 Parquet 文件清单与实测指标 JSON，<b>不含模拟数据</b>。当前演示机 Spark UI 无法启动，因此本页用于替代「执行计划 / 文件数」截图，并未伪造 Spark UI 界面。</div>
+<div class="note"><b>说明</b>：本页由 <code>dws_ads/render_evidence.py</code> 直接渲染 <code>evidence/</code> 下的执行计划全文与实测指标 JSON，计数和降幅均由 JSON 动态计算，<b>不含模拟数据</b>。Parquet 文件清单仅在 <code>evidence/perf/small_files/</code> 目录存在时展示；该目录未随仓库提交时以 JSON 中的实测文件数为准。</div>
 
 <div class="card">
 <h2>证据一 · 广播 Join：SortMergeJoin → BroadcastHashJoin</h2>
@@ -146,28 +171,28 @@ footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
 </div>
 <table><tr><th>对比项</th><th>SortMergeJoin（前）</th><th>BroadcastHashJoin（后）</th><th>变化</th></tr>
 <tr><td>join 算子</td><td>{esc(', '.join(smj['join_operators']))}</td><td>{esc(', '.join(bhj['join_operators']))}</td><td>消除 join 两侧 Shuffle</td></tr>
-<tr><td>耗时（秒）</td><td class="num">{smj['elapsed_seconds']}</td><td class="num">{bhj['elapsed_seconds']}</td><td class="num">↓ 18.2%</td></tr>
-<tr><td>Shuffle Exchange 算子数</td><td class="num">{smj['shuffle_exchanges']}</td><td class="num">{bhj['shuffle_exchanges']}</td><td class="num">↓ 66.7%</td></tr>
+<tr><td>耗时（秒）</td><td class="num">{smj['elapsed_seconds']}</td><td class="num">{bhj['elapsed_seconds']}</td><td class="num">{pct_drop(smj['elapsed_seconds'], bhj['elapsed_seconds'])}</td></tr>
+<tr><td>Shuffle Exchange 算子数</td><td class="num">{smj['shuffle_exchanges']}</td><td class="num">{bhj['shuffle_exchanges']}</td><td class="num">{pct_drop(smj['shuffle_exchanges'], bhj['shuffle_exchanges'])}</td></tr>
 <tr><td>Shuffle Read / Write（字节）</td><td class="num">{smj['shuffle']['shuffle read bytes']} / {smj['shuffle']['shuffle write bytes']}</td><td class="num">{bhj['shuffle']['shuffle read bytes']} / {bhj['shuffle']['shuffle write bytes']}</td><td>聚合侧 Exchange，数值接近</td></tr>
 </table>
 <div class="meta" style="margin-top:10px">来源：<code>evidence/perf/plans/broadcast_smj.txt</code>、<code>broadcast_bhj.txt</code>；指标取自 Spark UI SQL metrics。广播优化的直接证据是计划中两个 <code>Exchange</code> 变为 <code>BroadcastExchange</code>。</div>
 </div>
 
 <div class="card">
-<h2>证据二 · 小文件合并治理：199 → 1</h2>
-<div class="big"><b>{before['file_count']} 个</b><span class="to">→</span><em>{after['file_count']} 个</em><span class="to">.parquet（↓ 99.5%）</span></div>
+<h2>证据二 · 小文件合并治理：{count_before} → {count_after}</h2>
+<div class="big"><b>{count_before} 个</b><span class="to">→</span><em>{count_after} 个</em><span class="to">.parquet（{pct_drop(count_before, count_after)}）</span></div>
 <div class="grid">
-  <div class="box"><h3>优化前目录 <code>small_files/before</code> <span class="tag bad">200 碎片</span></h3>
-    {file_list(fb, len(fb))}</div>
-  <div class="box"><h3>优化后目录 <code>small_files/after</code> <span class="tag good">AQE + coalesce(4)</span></h3>
-    {file_list(fa, len(fa))}</div>
+  <div class="box"><h3>优化前目录 <code>small_files/before</code> <span class="tag bad">{before['shuffle_partitions']} 分区</span></h3>
+    {file_list(fb, count_before)}</div>
+  <div class="box"><h3>优化后目录 <code>small_files/after</code> <span class="tag good">AQE + coalesce({after['coalesce_n']})</span></h3>
+    {file_list(fa, count_after)}</div>
 </div>
 <table><tr><th>对比项</th><th>优化前</th><th>优化后</th></tr>
 <tr><td>spark.sql.shuffle.partitions</td><td class="num">{before['shuffle_partitions']}</td><td class="num">{after['shuffle_partitions']}</td></tr>
 <tr><td>AQE 合并分区 / coalesce(n)</td><td>{before['aqe_coalesce']} / {before['coalesce_n']}</td><td>{after['aqe_coalesce']} / {after['coalesce_n']}</td></tr>
-<tr><td>目录内 .parquet 文件数（实测）</td><td class="num">{len(fb)}</td><td class="num">{len(fa)}</td></tr>
+<tr><td>目录内 .parquet 文件数（实测）</td><td class="num">{count_before}</td><td class="num">{count_after}</td></tr>
 <tr><td>总字节 / 单文件平均字节</td><td class="num">{before['total_bytes']:,} / {fmt(before['avg_bytes'])}</td><td class="num">{after['total_bytes']:,} / {fmt(after['avg_bytes'])}</td></tr>
-<tr><td>下游回读耗时（秒）</td><td class="num">{before['downstream_read_seconds']}</td><td class="num">{after['downstream_read_seconds']}（↓ 72.6%）</td></tr>
+<tr><td>下游回读耗时（秒）</td><td class="num">{before['downstream_read_seconds']}</td><td class="num">{after['downstream_read_seconds']}（{pct_drop(before['downstream_read_seconds'], after['downstream_read_seconds'])}）</td></tr>
 </table>
 </div>
 
@@ -187,7 +212,7 @@ footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
 <h2>证据四 · 自检与脏数据守恒</h2>
 <div class="big"><em>{passed}/{len(checks)}</em><span class="to">项自检全部 PASS（evidence/b_crosscheck.json）</span></div>
 <div class="chips">{"".join(f'<span class="chip">✓ {esc(c["name"])}</span>' for c in checks)}</div>
-<div class="meta" style="margin-top:12px">脏数据守恒：<b>ODS 560000 = VALID 538720 + DIRTY 21280</b>（3.8%），5 类规则命中、11 项洁净度不变量通过；{esc(dirty_note)}。</div>
+<div class="meta" style="margin-top:12px">{dirty_meta}</div>
 </div>
 
 <footer>
@@ -206,7 +231,7 @@ footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html_doc, encoding="utf-8")
     print(f"[EVIDENCE] 已生成 -> {OUT}")
-    print(f"[EVIDENCE] 大小 {OUT.stat().st_size:,} 字节；计划 3 份、文件清单 {len(fb)}/{len(fa)}、自检 {passed}/{len(checks)}")
+    print(f"[EVIDENCE] 大小 {OUT.stat().st_size:,} 字节；计划 3 份、文件清单 {count_before}/{count_after}、自检 {passed}/{len(checks)}")
 
 
 if __name__ == "__main__":

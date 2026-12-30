@@ -38,7 +38,7 @@ footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
 <h1>成员 B 答辩证据 · Spark 性能调优实测</h1>
 <div class="meta">第 81 题《出行主题数仓分层建设》 · Spark 4.0.5 · 后端 windows · 业务日 2026-12-07 · 实测时间 2026-12-30T15:31:20+08:00</div>
 </header>
-<div class="note"><b>说明</b>：本页由 <code>dws_ads/render_evidence.py</code> 直接渲染 <code>evidence/</code> 下的真实执行计划全文、真实 Parquet 文件清单与实测指标 JSON，<b>不含模拟数据</b>。当前演示机 Spark UI 无法启动，因此本页用于替代「执行计划 / 文件数」截图，并未伪造 Spark UI 界面。</div>
+<div class="note"><b>说明</b>：本页由 <code>dws_ads/render_evidence.py</code> 直接渲染 <code>evidence/</code> 下的执行计划全文与实测指标 JSON，计数和降幅均由 JSON 动态计算，<b>不含模拟数据</b>。Parquet 文件清单仅在 <code>evidence/perf/small_files/</code> 目录存在时展示；该目录未随仓库提交时以 JSON 中的实测文件数为准。</div>
 
 <div class="card">
 <h2>证据一 · 广播 Join：SortMergeJoin → BroadcastHashJoin</h2>
@@ -87,10 +87,10 @@ footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
 <h2>证据二 · 小文件合并治理：199 → 1</h2>
 <div class="big"><b>199 个</b><span class="to">→</span><em>1 个</em><span class="to">.parquet（↓ 99.5%）</span></div>
 <div class="grid">
-  <div class="box"><h3>优化前目录 <code>small_files/before</code> <span class="tag bad">200 碎片</span></h3>
-    <div class="fn">dt=2026-12-07/part-0000-482453076b6a46dea6fb0fefcbe14609.par…  <span>1,404 B</span></div><div class="fn">dt=2026-12-07/part-0001-bb5d501fb4e3450fa187dd2062cfe856.par…  <span>1,438 B</span></div><div class="fn">dt=2026-12-07/part-0002-dc8aeb8098ba42e9ac0117a93b533191.par…  <span>1,436 B</span></div><div class="fn">dt=2026-12-07/part-0003-d98571a1aca74adb9e2f6b3b8e8fce75.par…  <span>1,399 B</span></div><div class="fn">dt=2026-12-07/part-0004-3f89c7f1b0974930932ae34dc677e1b8.par…  <span>1,323 B</span></div><div class="fn">dt=2026-12-07/part-0005-38bf40db0fb74fca8ec27cfd665f370e.par…  <span>1,416 B</span></div><div class="more">… 其余 193 个文件（目录内共 199 个 .parquet）</div></div>
+  <div class="box"><h3>优化前目录 <code>small_files/before</code> <span class="tag bad">200 分区</span></h3>
+    <div class="more">仓库未保留 small_files 原始文件；文件数与大小取自 perf_metrics.json 实测记录（共 199 个 .parquet）。</div></div>
   <div class="box"><h3>优化后目录 <code>small_files/after</code> <span class="tag good">AQE + coalesce(4)</span></h3>
-    <div class="fn">dt=2026-12-07/part-0000-e894428ae305400482537a2d86f49c02.par…  <span>10,888 B</span></div></div>
+    <div class="more">仓库未保留 small_files 原始文件；文件数与大小取自 perf_metrics.json 实测记录（共 1 个 .parquet）。</div></div>
 </div>
 <table><tr><th>对比项</th><th>优化前</th><th>优化后</th></tr>
 <tr><td>spark.sql.shuffle.partitions</td><td class="num">200</td><td class="num">8</td></tr>
@@ -127,7 +127,7 @@ Output [2]: [dt#165, gmv#166]</pre>
 <h2>证据四 · 自检与脏数据守恒</h2>
 <div class="big"><em>17/17</em><span class="to">项自检全部 PASS（evidence/b_crosscheck.json）</span></div>
 <div class="chips"><span class="chip">✓ cross_layer_total_gmv</span><span class="chip">✓ cross_layer_total_orders</span><span class="chip">✓ cross_layer_completed_orders</span><span class="chip">✓ cross_layer_cancelled_orders</span><span class="chip">✓ dws_region_hour_stats_parquet_partitions</span><span class="chip">✓ dws_region_hour_stats_export_csv</span><span class="chip">✓ dws_driver_day_stats_parquet_partitions</span><span class="chip">✓ dws_driver_day_stats_export_csv</span><span class="chip">✓ ads_overview_daily_parquet_partitions</span><span class="chip">✓ ads_overview_daily_export_csv</span><span class="chip">✓ ads_peak_corridor_parquet_partitions</span><span class="chip">✓ ads_peak_corridor_export_csv</span><span class="chip">✓ ads_driver_tier_parquet_partitions</span><span class="chip">✓ ads_driver_tier_export_csv</span><span class="chip">✓ ads_cancel_attribution_parquet_partitions</span><span class="chip">✓ ads_cancel_attribution_export_csv</span><span class="chip">✓ idempotent_rerun_by_dt</span></div>
-<div class="meta" style="margin-top:12px">脏数据守恒：<b>ODS 560000 = VALID 538720 + DIRTY 21280</b>（3.8%），5 类规则命中、11 项洁净度不变量通过；evidence/dirty_data_check.json 可读。</div>
+<div class="meta" style="margin-top:12px">脏数据守恒：<b>ODS 560,000 = VALID 538,720 + DIRTY 21,280</b>（3.8%），5 类规则命中、11 项洁净度不变量全部为 0 / 通过；evidence/dirty_data_check.json 可读。</div>
 </div>
 
 <footer>

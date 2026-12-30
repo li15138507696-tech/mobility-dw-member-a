@@ -194,8 +194,8 @@ def build_html() -> str:
         coverage.append((t, csvs, parts))
 
     kpis = [
-        ("7 天总订单", fmt_int(total_orders), "单"),
-        ("7 天总 GMV", fmt_money(total_gmv), ""),
+        (f"{len(dates)} 天总订单", fmt_int(total_orders), "单"),
+        (f"{len(dates)} 天总 GMV", fmt_money(total_gmv), ""),
         ("平均完成率", f"{avg_completion*100:.2f}", "%"),
         ("平均取消率", f"{avg_cancel*100:.2f}", "%"),
         ("脏数据占比", f"{num(rows.get('dirty_pct')):.1f}", "%"),
@@ -211,13 +211,13 @@ def build_html() -> str:
     c1 = card("每日 GMV 与订单量趋势",
               line_chart(dates, [("GMV(元)", gmv, BLUE), ("订单量(单)", orders, TEAL)],
                          fmt=lambda v: f"{v:,.0f}"),
-              "数据来自 ads_overview_daily，7 个业务日；两条线各自归一化，仅看走势。")
+              f"数据来自 ads_overview_daily，{len(dates)} 个业务日；两条线各自归一化，仅看走势。")
     c2 = card("脏数据守恒：ODS = 有效 + 脏",
               legend + stacked_bars(dates,
                                     [num(conservation.get(d, {}).get("detail")) for d in dates],
                                     [num(conservation.get(d, {}).get("dirty")) for d in dates]),
               f"全量 {fmt_int(rows.get('ods'))} = 有效 {fmt_int(rows.get('dwd_order_detail'))} + 脏 {fmt_int(rows.get('dwd_order_dirty'))}；柱顶数字为当日脏行数。")
-    c3 = card("5 类脏数据规则命中数",
+    c3 = card(f"{len(reasons)} 类脏数据规则命中数",
               hbar(list(reasons.items()), AMBER),
               "老师 D2 要求注入约 3% 脏数据验证清洗规则；本项目覆盖 fare / distance / dup / time 四类，另多出 NULL_KEY_FIELD、UNKNOWN_REGION。")
     c4 = card("司机效率分层（首日）",
@@ -225,7 +225,7 @@ def build_html() -> str:
               + '<div class="mini-table">' + "".join(
                   f'<div><b>{esc(r["efficiency_tier"])}</b><span>人均 {num(r["avg_orders"]):.2f} 单</span><span>人均 GMV {fmt_money(r["avg_gmv"])}</span></div>'
                   for r in tiers) + "</div>",
-              "分层口径：percent_rank 按完成订单数划分 S_HIGH / A_MID / B_LOW。")
+              "分层口径：percent_rank 按日总 GMV（total_gmv）降序划分 S_HIGH / A_MID / B_LOW。")
     corridor_rows = "".join(
         f'<tr><td>{esc(r["rank_in_period"])}</td><td>{esc(r["pickup_region_name"])} → {esc(r["dropoff_region_name"])}</td>'
         f'<td class="r">{fmt_int(r["trip_count"])}</td><td class="r">¥{num(r["avg_fare"]):.2f}</td></tr>'
@@ -256,21 +256,34 @@ def build_html() -> str:
 
     cov_rows = "".join(
         f'<tr><td><code>{esc(t)}</code></td><td class="r">{c}/{len(dates)}</td><td class="r">{p}/{len(dates)}</td>'
-        f'<td><span class="ok">齐全</span></td></tr>' for t, c, p in coverage)
-    c7 = card("6 张表 × 7 天 产物覆盖",
+        f'<td><span class="{"ok" if c == len(dates) and p == len(dates) else "bad"}">'
+        f'{"齐全" if c == len(dates) and p == len(dates) else "缺失"}</span></td></tr>'
+        for t, c, p in coverage)
+    c7 = card(f"{len(tables)} 张表 × {len(dates)} 天 产物覆盖",
               f'<table class="tbl"><thead><tr><th>表</th><th class="r">CSV</th><th class="r">Parquet 分区</th><th>状态</th></tr></thead><tbody>{cov_rows}</tbody></table>',
               "CSV 位于 data/export/，Parquet 位于 data/warehouse/，供成员 C 使用。")
     chk_rows = "".join(
-        f'<tr><td><code>{esc(c["name"])}</code></td><td><span class="ok">PASS</span></td></tr>'
+        f'<tr><td><code>{esc(c["name"])}</code></td><td><span class="{"ok" if c.get("passed") else "bad"}">'
+        f'{"PASS" if c.get("passed") else "FAIL"}</span></td></tr>'
         for c in check.get("checks", []))
     c8 = card("自检清单",
               f'<table class="tbl scroll"><thead><tr><th>检查项</th><th>结果</th></tr></thead><tbody>{chk_rows}</tbody></table>',
               "含 GMV 两位小数零误差、分区/CSV 齐全、--dt 幂等重跑哈希一致。")
 
+    total_csvs = sum(c for _, c, _ in coverage)
+    spark_badge = f"Spark {perf.get('spark_version', '-')} · PySpark"
+    all_checks = len(check.get("checks", []))
+    passed_checks = sum(1 for c in check.get("checks", []) if c.get("passed"))
+    check_badge = (f"{all_checks} 项自检全通过" if all_checks and passed_checks == all_checks
+                   else f"自检通过 {passed_checks}/{all_checks}")
     now = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
     return TEMPLATE.replace("__TITLE__", "神都出行 · 成员 B 数据仓库成果看板") \
         .replace("__TIME__", now) \
         .replace("__DATES__", f"{dates[0]} ~ {dates[-1]}" if dates else "-") \
+        .replace("__BADGE_SPARK__", spark_badge) \
+        .replace("__BADGE_TABLES__", f"{len(tables)} 张表 × {len(dates)} 天") \
+        .replace("__BADGE_CSV__", f"{total_csvs} 份 CSV") \
+        .replace("__BADGE_CHECKS__", check_badge) \
         .replace("__KPI__", kpi_html) \
         .replace("__CARDS__", "".join([c1, c2, c3, c4, c5, c6, c7, c8]))
 
@@ -310,6 +323,7 @@ header p{margin:0;opacity:.9;font-size:13px}
 .tbl .r{text-align:right}
 .tbl code,.fact code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:11.5px;color:#334155}
 .ok{color:#0d9488;font-weight:600;font-size:12px}
+.bad{color:#dc2626;font-weight:600;font-size:12px}
 .fact{font-size:12.5px;color:#334155;background:#f8fafc;border-radius:8px;padding:9px 12px;margin-top:8px}
 .mini-table{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .mini-table div{flex:1;min-width:150px;background:#f8fafc;border-radius:8px;padding:9px 11px;font-size:11.5px;color:var(--sub);display:flex;flex-direction:column}
@@ -326,10 +340,10 @@ footer{margin-top:28px;text-align:center;color:var(--sub);font-size:12px}
   <h1>__TITLE__</h1>
   <p>DWS 汇总层 / ADS 应用层 · 脏数据清洗核验 · 性能调优实测　|　业务日期 __DATES__</p>
   <div class="badges">
-    <span class="badge">Spark 4.0.5 · PySpark</span>
-    <span class="badge">6 张表 × 7 天</span>
-    <span class="badge">42 份 CSV</span>
-    <span class="badge">17 项自检全通过</span>
+    <span class="badge">__BADGE_SPARK__</span>
+    <span class="badge">__BADGE_TABLES__</span>
+    <span class="badge">__BADGE_CSV__</span>
+    <span class="badge">__BADGE_CHECKS__</span>
     <span class="badge">生成于 __TIME__</span>
   </div>
 </header>
