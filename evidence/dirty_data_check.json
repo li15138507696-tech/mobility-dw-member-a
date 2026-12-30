@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-30T08:00:55+00:00",
+  "source": "老师《神都出行-D2生成出行订单》：注入约 3% 脏数据，用于验证清洗规则",
+  "root": "D:\\workbuddyhuancun\\2026-12-29-16-32-03\\mobility-dw-member-a\\data",
+  "dates": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07"
+  ],
+  "rows": {
+    "ods": 560000,
+    "dwd_order_detail": 538720,
+    "dwd_order_dirty": 21280,
+    "dirty_pct": 3.8
+  },
+  "conservation": {
+    "2026-12-01": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    },
+    "2026-12-02": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    },
+    "2026-12-03": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    },
+    "2026-12-04": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    },
+    "2026-12-05": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    },
+    "2026-12-06": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    },
+    "2026-12-07": {
+      "ods": 80000,
+      "detail": 76960,
+      "dirty": 3040,
+      "ok": true
+    }
+  },
+  "dirty_by_reason": {
+    "DUPLICATE_ORDER_ID": 5600,
+    "NULL_KEY_FIELD": 4480,
+    "INVALID_FARE_OR_DIST": 4480,
+    "TIME_INVERSION": 3920,
+    "UNKNOWN_REGION": 2800
+  },
+  "dirty_by_day": {
+    "2026-12-01": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    },
+    "2026-12-02": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    },
+    "2026-12-03": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    },
+    "2026-12-04": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    },
+    "2026-12-05": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    },
+    "2026-12-06": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    },
+    "2026-12-07": {
+      "DUPLICATE_ORDER_ID": 800,
+      "NULL_KEY_FIELD": 640,
+      "INVALID_FARE_OR_DIST": 640,
+      "TIME_INVERSION": 560,
+      "UNKNOWN_REGION": 400
+    }
+  },
+  "detail_cleanliness_violations": {
+    "null_or_empty_order_id": 0,
+    "null_or_empty_passenger_id": 0,
+    "null_or_empty_pickup_region_id": 0,
+    "duplicate_order_id": 0,
+    "invalid_fare": 0,
+    "invalid_distance": 0,
+    "time_inversion_create_time_accept_time": 0,
+    "time_inversion_accept_time_start_time": 0,
+    "time_inversion_start_time_end_time": 0,
+    "unknown_pickup_region_name": 0,
+    "unknown_dropoff_region_name": 0
+  },
+  "teacher_d2_dirty_types": {
+    "fare": {
+      "rule": "INVALID_FARE_OR_DIST",
+      "covered": true,
+      "note": "老师把 fare 置负；本项目置 fare_amount=-1，由 fare_amount<=0 拦截"
+    },
+    "distance": {
+      "rule": "INVALID_FARE_OR_DIST",
+      "covered": true,
+      "note": "老师把 distance_km 置 0；本项目置 0 或 301，由 <=0 或 >300 拦截"
+    },
+    "dup": {
+      "rule": "DUPLICATE_ORDER_ID",
+      "covered": true,
+      "note": "老师复用旧 order_id；本项目多写一份 +1 秒副本，由 row_number>1 拦截"
+    },
+    "time": {
+      "rule": "TIME_INVERSION",
+      "covered": true,
+      "note": "老师把 pickup_time 改到 2025-12；本项目用 accept/start/end 时间倒置表达，口径等价但字段不同"
+    },
+    "duration": {
+      "rule": null,
+      "covered": false,
+      "note": "老师注入 300~900 分钟异常时长；本项目 SCHEMAS.order 无独立时长字段，trip_sec 由 end-start 派生，未设量级阈值规则"
+    },
+    "pax": {
+      "rule": null,
+      "covered": false,
+      "note": "老师注入 passenger_cnt=0/9/208；本项目无 passenger_cnt 字段，以 passenger_id 空值（NULL_KEY_FIELD）替代"
+    }
+  },
+  "extra_rules_not_in_d2": {
+    "NULL_KEY_FIELD": "order_id / passenger_id / pickup_region_id 为空",
+    "UNKNOWN_REGION": "上车区域 R_UNKNOWN 无法关联区域维表"
+  },
+  "checks": {
+    "conservation_all_days": true,
+    "dirty_table_not_empty": true,
+    "all_5_rules_hit": true,
+    "detail_is_clean": true,
+    "dirty_ratio_about_3pct": true
+  },
+  "passed": true
+}
