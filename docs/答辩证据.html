@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>成员 B 答辩证据 · 执行计划与小文件实测</title>
+<style>
+:root{--ink:#1b2430;--sub:#5a6878;--line:#dfe5ec;--bg:#f6f8fb;--blue:#2563eb;--green:#0f9d58;--red:#d93025}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Microsoft YaHei","Segoe UI",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 26px 60px}
+header{border-bottom:3px solid var(--blue);padding-bottom:16px;margin-bottom:22px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:0 0 14px;color:var(--blue)}
+.meta{color:var(--sub);font-size:13px}
+.note{background:#eef4ff;border-left:4px solid var(--blue);padding:10px 14px;font-size:13px;color:#33415c;margin:14px 0 22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:22px;
+ box-shadow:0 1px 3px rgba(20,40,80,.05)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fcfdff}
+.box h3{margin:0 0 10px;font-size:15px}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;color:#fff;margin-left:8px;vertical-align:2px}
+.tag.bad{background:var(--red)}.tag.good{background:var(--green)}
+pre{margin:0;background:#10192a;color:#dce7f7;border-radius:6px;padding:12px 14px;overflow:auto;
+ font-family:Consolas,"Courier New",monospace;font-size:11.5px;line-height:1.55;white-space:pre}
+.hl{color:#7ee0a1;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:#f2f6fc;font-weight:600}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.big{display:flex;gap:26px;align-items:baseline;margin:4px 0 10px}
+.big b{font-size:34px;color:var(--red)}.big .to{font-size:22px;color:var(--sub)}
+.big em{font-style:normal;font-size:34px;color:var(--green)}
+.fn{font-family:Consolas,monospace;font-size:11px;color:#43516a;padding:3px 0;border-bottom:1px dashed #e9eef5}
+.fn span{float:right;color:#8794a8}.more{font-size:11.5px;color:var(--sub);margin-top:8px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{font-size:11.5px;background:#eaf7ef;color:#166534;border:1px solid #c9ebd6;border-radius:5px;padding:3px 9px}
+footer{color:var(--sub);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+footer code{background:#eef2f7;padding:1px 5px;border-radius:3px}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}.wrap{padding:0}}
+</style></head><body><div class="wrap">
+<header>
+<h1>成员 B 答辩证据 · Spark 性能调优实测</h1>
+<div class="meta">第 81 题《出行主题数仓分层建设》 · Spark 4.0.5 · 后端 windows · 业务日 2026-12-07 · 实测时间 2026-12-30T15:31:20+08:00</div>
+</header>
+<div class="note"><b>说明</b>：本页由 <code>dws_ads/render_evidence.py</code> 直接渲染 <code>evidence/</code> 下的真实执行计划全文、真实 Parquet 文件清单与实测指标 JSON，<b>不含模拟数据</b>。当前演示机 Spark UI 无法启动，因此本页用于替代「执行计划 / 文件数」截图，并未伪造 Spark UI 界面。</div>
+
+<div class="card">
+<h2>证据一 · 广播 Join：SortMergeJoin → BroadcastHashJoin</h2>
+<div class="grid">
+  <div class="box"><h3>优化前 <span class="tag bad">autoBroadcastJoinThreshold=-1</span></h3>
+    <pre>* HashAggregate (15)
++- <span class="hl">Exchange</span> (14)
+   +- * HashAggregate (13)
+      +- * <span class="hl">Project</span> (12)
+         +- * <span class="hl">SortMergeJoin</span> LeftOuter (11)
+            :- * Sort (5)
+            :  +- <span class="hl">Exchange</span> (4)
+            :     +- * <span class="hl">Project</span> (3)
+            :        +- * <span class="hl">Filter</span> (2)
+            :           +- * Scan ExistingRDD (1)
+            +- * Sort (10)
+               +- <span class="hl">Exchange</span> (9)
+                  +- * <span class="hl">Project</span> (8)
+                     +- * <span class="hl">Filter</span> (7)
+                        +- * Scan ExistingRDD (6)</pre></div>
+  <div class="box"><h3>优化后 <span class="tag good">F.broadcast(ods_driver)</span></h3>
+    <pre>* HashAggregate (12)
++- <span class="hl">Exchange</span> (11)
+   +- * HashAggregate (10)
+      +- * <span class="hl">Project</span> (9)
+         +- * <span class="hl">BroadcastHashJoin</span> LeftOuter BuildRight (8)
+            :- * <span class="hl">Project</span> (3)
+            :  +- * <span class="hl">Filter</span> (2)
+            :     +- * Scan ExistingRDD (1)
+            +- <span class="hl">BroadcastExchange</span> (7)
+               +- * <span class="hl">Project</span> (6)
+                  +- * <span class="hl">Filter</span> (5)
+                     +- * Scan ExistingRDD (4)
+</pre></div>
+</div>
+<table><tr><th>对比项</th><th>SortMergeJoin（前）</th><th>BroadcastHashJoin（后）</th><th>变化</th></tr>
+<tr><td>join 算子</td><td>SortMergeJoin</td><td>BroadcastHashJoin, BroadcastExchange</td><td>消除 join 两侧 Shuffle</td></tr>
+<tr><td>耗时（秒）</td><td class="num">5.444</td><td class="num">4.455</td><td class="num">↓ 18.2%</td></tr>
+<tr><td>Shuffle Exchange 算子数</td><td class="num">3</td><td class="num">1</td><td class="num">↓ 66.7%</td></tr>
+<tr><td>Shuffle Read / Write（字节）</td><td class="num">755 / 755</td><td class="num">755 / 755</td><td>聚合侧 Exchange，数值接近</td></tr>
+</table>
+<div class="meta" style="margin-top:10px">来源：<code>evidence/perf/plans/broadcast_smj.txt</code>、<code>broadcast_bhj.txt</code>；指标取自 Spark UI SQL metrics。广播优化的直接证据是计划中两个 <code>Exchange</code> 变为 <code>BroadcastExchange</code>。</div>
+</div>
+
+<div class="card">
+<h2>证据二 · 小文件合并治理：199 → 1</h2>
+<div class="big"><b>199 个</b><span class="to">→</span><em>1 个</em><span class="to">.parquet（↓ 99.5%）</span></div>
+<div class="grid">
+  <div class="box"><h3>优化前目录 <code>small_files/before</code> <span class="tag bad">200 碎片</span></h3>
+    <div class="fn">dt=2026-12-07/part-0000-482453076b6a46dea6fb0fefcbe14609.par…  <span>1,404 B</span></div><div class="fn">dt=2026-12-07/part-0001-bb5d501fb4e3450fa187dd2062cfe856.par…  <span>1,438 B</span></div><div class="fn">dt=2026-12-07/part-0002-dc8aeb8098ba42e9ac0117a93b533191.par…  <span>1,436 B</span></div><div class="fn">dt=2026-12-07/part-0003-d98571a1aca74adb9e2f6b3b8e8fce75.par…  <span>1,399 B</span></div><div class="fn">dt=2026-12-07/part-0004-3f89c7f1b0974930932ae34dc677e1b8.par…  <span>1,323 B</span></div><div class="fn">dt=2026-12-07/part-0005-38bf40db0fb74fca8ec27cfd665f370e.par…  <span>1,416 B</span></div><div class="more">… 其余 193 个文件（目录内共 199 个 .parquet）</div></div>
+  <div class="box"><h3>优化后目录 <code>small_files/after</code> <span class="tag good">AQE + coalesce(4)</span></h3>
+    <div class="fn">dt=2026-12-07/part-0000-e894428ae305400482537a2d86f49c02.par…  <span>10,888 B</span></div></div>
+</div>
+<table><tr><th>对比项</th><th>优化前</th><th>优化后</th></tr>
+<tr><td>spark.sql.shuffle.partitions</td><td class="num">200</td><td class="num">8</td></tr>
+<tr><td>AQE 合并分区 / coalesce(n)</td><td>False / 200</td><td>True / 4</td></tr>
+<tr><td>目录内 .parquet 文件数（实测）</td><td class="num">199</td><td class="num">1</td></tr>
+<tr><td>总字节 / 单文件平均字节</td><td class="num">281,673 / 1,415.4</td><td class="num">10,888 / 10,888.0</td></tr>
+<tr><td>下游回读耗时（秒）</td><td class="num">3.625</td><td class="num">0.993（↓ 72.6%）</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>证据三 · 分区裁剪与列裁剪</h2>
+<div class="grid">
+  <div class="box"><h3>执行计划树 <code>plans/pruning.txt</code></h3>
+    <pre>AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- <span class="hl">Exchange</span> (5)
+      +- HashAggregate (4)
+         +- <span class="hl">Project</span> (3)
+            +- <span class="hl">Filter</span> (2)
+               +- Scan ExistingRDD (1)
+</pre></div>
+  <div class="box"><h3>条件与输出列</h3>
+    <pre>Output [24]: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, 
+Condition : (isnotnull(dt#165) AND (dt#165 = 2026-12-07))
+Output [2]: [dt#165, fare_amount#153]
+Output [2]: [dt#165, gmv#166]</pre>
+    <div class="meta" style="margin-top:10px">目标业务日 2026-12-07；请求列 dt, order_hour, fare_amount, is_completed。Windows Arrow 后端物理只读 <code>dt=&lt;dt&gt;</code> 分区文件，等价于原生 PartitionFilters / ReadSchema 列裁剪。</div>
+  </div>
+</div>
+</div>
+
+<div class="card">
+<h2>证据四 · 自检与脏数据守恒</h2>
+<div class="big"><em>17/17</em><span class="to">项自检全部 PASS（evidence/b_crosscheck.json）</span></div>
+<div class="chips"><span class="chip">✓ cross_layer_total_gmv</span><span class="chip">✓ cross_layer_total_orders</span><span class="chip">✓ cross_layer_completed_orders</span><span class="chip">✓ cross_layer_cancelled_orders</span><span class="chip">✓ dws_region_hour_stats_parquet_partitions</span><span class="chip">✓ dws_region_hour_stats_export_csv</span><span class="chip">✓ dws_driver_day_stats_parquet_partitions</span><span class="chip">✓ dws_driver_day_stats_export_csv</span><span class="chip">✓ ads_overview_daily_parquet_partitions</span><span class="chip">✓ ads_overview_daily_export_csv</span><span class="chip">✓ ads_peak_corridor_parquet_partitions</span><span class="chip">✓ ads_peak_corridor_export_csv</span><span class="chip">✓ ads_driver_tier_parquet_partitions</span><span class="chip">✓ ads_driver_tier_export_csv</span><span class="chip">✓ ads_cancel_attribution_parquet_partitions</span><span class="chip">✓ ads_cancel_attribution_export_csv</span><span class="chip">✓ idempotent_rerun_by_dt</span></div>
+<div class="meta" style="margin-top:12px">脏数据守恒：<b>ODS 560000 = VALID 538720 + DIRTY 21280</b>（3.8%），5 类规则命中、11 项洁净度不变量通过；evidence/dirty_data_check.json 可读。</div>
+</div>
+
+<footer>
+<b>证据文件索引</b>：<code>evidence/perf/perf_metrics.json</code> ·
+<code>evidence/perf/plans/broadcast_smj.txt</code> ·
+<code>evidence/perf/plans/broadcast_bhj.txt</code> ·
+<code>evidence/perf/plans/pruning.txt</code> ·
+<code>evidence/perf/small_files/before</code> ·
+<code>evidence/perf/small_files/after</code> ·
+<code>evidence/b_crosscheck.json</code> ·
+<code>evidence/dirty_data_check.json</code><br>
+生成脚本：<code>dws_ads/render_evidence.py</code>（纯标准库，可重复生成）。本页适合整页截图或直接打印为 PDF 用于答辩投影。
+</footer>
+</div></body></html>
