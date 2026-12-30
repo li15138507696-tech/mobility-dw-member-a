@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-29T17:35:03+08:00",
+  "generated_at": "2026-12-30T15:31:20+08:00",
   "spark_version": "4.0.5",
   "backend": "windows",
-  "dt": "2026-12-01",
+  "dt": "2026-12-07",
   "experiments": {
     "broadcast_join": {
       "smj": {
@@ -11,14 +11,14 @@
         "join_operators": [
           "SortMergeJoin"
         ],
-        "elapsed_seconds": 4.659,
+        "shuffle_exchanges": 3,
+        "elapsed_seconds": 5.444,
         "rows": 1,
         "shuffle": {
           "shuffle read bytes": 755,
           "shuffle write bytes": 755
         },
-        "plan_file": "evidence/perf/plans/broadcast_smj.txt",
-        "shuffle_exchanges": 3
+        "plan_file": "evidence/perf/plans/broadcast_smj.txt"
       },
       "bhj": {
         "autoBroadcastJoinThreshold": "10485760",
@@ -27,22 +27,22 @@
           "BroadcastHashJoin",
           "BroadcastExchange"
         ],
-        "elapsed_seconds": 3.758,
+        "shuffle_exchanges": 1,
+        "elapsed_seconds": 4.455,
         "rows": 1,
         "shuffle": {
           "shuffle read bytes": 755,
           "shuffle write bytes": 755
         },
-        "plan_file": "evidence/perf/plans/broadcast_bhj.txt",
-        "shuffle_exchanges": 1
+        "plan_file": "evidence/perf/plans/broadcast_bhj.txt"
       }
     },
     "small_files": {
       "before": {
-        "file_count": 198,
-        "total_bytes": 279548,
-        "avg_bytes": 1411.9,
-        "downstream_read_seconds": 3.954,
+        "file_count": 199,
+        "total_bytes": 281673,
+        "avg_bytes": 1415.4,
+        "downstream_read_seconds": 3.625,
         "shuffle_partitions": 200,
         "aqe_coalesce": false,
         "coalesce_n": 200,
@@ -50,9 +50,9 @@
       },
       "after": {
         "file_count": 1,
-        "total_bytes": 9999,
-        "avg_bytes": 9999.0,
-        "downstream_read_seconds": 1.031,
+        "total_bytes": 10888,
+        "avg_bytes": 10888.0,
+        "downstream_read_seconds": 0.993,
         "shuffle_partitions": 8,
         "aqe_coalesce": true,
         "coalesce_n": 4,
@@ -64,11 +64,11 @@
       "pushed_filters": [],
       "read_schema": [],
       "filter_conditions": [
-        "Condition : (isnotnull(dt#98) AND (dt#98 = 2026-12-01))"
+        "Condition : (isnotnull(dt#165) AND (dt#165 = 2026-12-07))"
       ],
       "project_output": [
-        "Output [24]: [order_id#75, passenger_id#76, driver_id#77, pickup_region_id#78, dropoff_region_id#79, order_status#80, create_time#81, accept_time#82, start_time#83, end_time#84, distance_km#85, fare_amount#86, vehicle_type#87, pickup_region_name#88, pickup_region_type#89, dropoff_region_name#90, dropoff_region_type#91, order_hour#92, is_peak_hour#93, wait_sec#94L, trip_sec#95L, is_completed#96, is_cancelled#97, dt#98]",
-        "Output [2]: [dt#98, fare_amount#86]"
+        "Output [24]: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, pickup_region_name#155, pickup_region_type#156, dropoff_region_name#157, dropoff_region_type#158, order_hour#159, is_peak_hour#160, wait_sec#161L, trip_sec#162L, is_completed#163, is_cancelled#164, dt#165]",
+        "Output [2]: [dt#165, fare_amount#153]"
       ],
       "selected_columns": [
         "dt",

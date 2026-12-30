@@ -22,7 +22,7 @@ Arguments: [order_id#7, passenger_id#8, driver_id#9, pickup_region_id#10, dropof
 
 (2) Filter [codegen id : 1]
 Input [24]: [order_id#7, passenger_id#8, driver_id#9, pickup_region_id#10, dropoff_region_id#11, order_status#12, create_time#13, accept_time#14, start_time#15, end_time#16, distance_km#17, fare_amount#18, vehicle_type#19, pickup_region_name#20, pickup_region_type#21, dropoff_region_name#22, dropoff_region_type#23, order_hour#24, is_peak_hour#25, wait_sec#26L, trip_sec#27L, is_completed#28, is_cancelled#29, dt#30]
-Condition : (isnotnull(dt#30) AND (dt#30 = 2026-12-01))
+Condition : (isnotnull(dt#30) AND (dt#30 = 2026-12-07))
 
 (3) Project [codegen id : 1]
 Output [2]: [dt#30, driver_id#9]
@@ -42,7 +42,7 @@ Arguments: [driver_id#0, driver_name#1, city_id#2, vehicle_type#3, register_date
 
 (7) Filter [codegen id : 3]
 Input [7]: [driver_id#0, driver_name#1, city_id#2, vehicle_type#3, register_date#4, driver_level#5, dt#6]
-Condition : (((dt#6 = 2026-12-01) AND isnotnull(dt#6)) AND isnotnull(driver_id#0))
+Condition : (((dt#6 = 2026-12-07) AND isnotnull(dt#6)) AND isnotnull(driver_id#0))
 
 (8) Project [codegen id : 3]
 Output [3]: [dt#6, driver_id#0, driver_level#5]

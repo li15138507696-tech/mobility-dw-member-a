@@ -1,7 +1,7 @@
 # Spark 性能调优对比报告 · 成员 B
 
 **所属项目**：第 81 题《出行主题数仓分层建设》
-**运行环境**：Spark 4.0.5 · 后端 windows · 业务日 2026-12-01 · 生成时间 2026-12-29T17:35:03+08:00
+**运行环境**：Spark 4.0.5 · 后端 windows · 业务日 2026-12-07 · 生成时间 2026-12-30T15:31:20+08:00
 **数据来源**：`evidence/perf/perf_metrics.json`（由 `dws_ads/perf_tuning.py` 在全量数据上实测生成）；执行计划原文见 `evidence/perf/plans/`。本文由 `dws_ads/render_perf_report.py` 自动渲染，未实测项统一标注“待实测”，不含示例或估算数值。
 
 ## 1. 广播 Join：SortMergeJoin → BroadcastHashJoin
@@ -11,7 +11,7 @@
 | 对比项 | SortMergeJoin（优化前） | BroadcastHashJoin（优化后） | 降幅 |
 | :--- | :--- | :--- | :--- |
 | 执行计划算子 | SortMergeJoin | BroadcastHashJoin, BroadcastExchange | — |
-| 耗时（秒） | 4.659 | 3.758 | 19.3% |
+| 耗时（秒） | 5.444 | 4.455 | 18.2% |
 | Shuffle Read（字节） | 755 | 755 | 0.0% |
 | Shuffle Write（字节） | 755 | 755 | 0.0% |
 | Shuffle Exchange 算子数 | 3 | 1 | 66.7% |
@@ -29,10 +29,10 @@ Shuffle 字节取自 Spark UI `/api/v1/applications/<id>/sql/<executionId>` 的 
 | shuffle.partitions | 200 | 8 | — |
 | AQE 合并分区 | False | True | — |
 | 落盘前 coalesce(n) | 200 | 4 | — |
-| `.parquet` 文件数 | 198 | 1 | 99.5% |
-| 总字节 | 279548 | 9999 | — |
-| 单文件平均字节 | 1411.9 | 9999.0 | — |
-| 下游回读耗时（秒） | 3.954 | 1.031 | 73.9% |
+| `.parquet` 文件数 | 199 | 1 | 99.5% |
+| 总字节 | 281673 | 10888 | — |
+| 单文件平均字节 | 1415.4 | 10888.0 | — |
+| 下游回读耗时（秒） | 3.625 | 0.993 | 72.6% |
 
 文件证据目录：`evidence/perf/small_files/before`、`evidence/perf/small_files/after`；截图建议对两个目录的 `.parquet` 数量与大小并排取图。
 
@@ -42,11 +42,11 @@ Shuffle 字节取自 Spark UI `/api/v1/applications/<id>/sql/<executionId>` 的 
 
 | 验证项 | 结果 |
 | :--- | :--- |
-| 目标业务日 | 2026-12-01 |
+| 目标业务日 | 2026-12-07 |
 | 选择列 | dt, order_hour, fare_amount, is_completed |
-| 分区裁剪（PartitionFilters / Filter 条件） | Condition : (isnotnull(dt#98) AND (dt#98 = 2026-12-01)) |
+| 分区裁剪（PartitionFilters / Filter 条件） | Condition : (isnotnull(dt#165) AND (dt#165 = 2026-12-07)) |
 | PushedFilters | 不适用（Arrow 物理分区裁剪） |
-| 列裁剪（ReadSchema / Project） | Output [24]: [order_id#75, passenger_id#76, driver_id#77, pickup_region_id#78, dropoff_region_id#79, order_status#80, create_time#81, accept_time#82, start_time#83, end_time#84, distance_km#85, fare_amount#86, vehicle_type#87, pickup_region_name#88, pickup_region_type#89, dropoff_region_name#90, dropoff_region_type#91, order_hour#92, is_peak_hour#93, wait_sec#94L, trip_sec#95L, is_completed#96, is_cancelled#97, dt#98]; Output [2]: [dt#98, fare_amount#86] |
+| 列裁剪（ReadSchema / Project） | Output [24]: [order_id#142, passenger_id#143, driver_id#144, pickup_region_id#145, dropoff_region_id#146, order_status#147, create_time#148, accept_time#149, start_time#150, end_time#151, distance_km#152, fare_amount#153, vehicle_type#154, pickup_region_name#155, pickup_region_type#156, dropoff_region_name#157, dropoff_region_type#158, order_hour#159, is_peak_hour#160, wait_sec#161L, trip_sec#162L, is_completed#163, is_cancelled#164, dt#165]; Output [2]: [dt#165, fare_amount#153] |
 | 执行计划证据 | `evidence/perf/plans/pruning.txt` |
 
 windows 后端物理只读 dt=<dt> 分区文件（Arrow），执行计划显示 `Filter (isnotnull(dt) AND dt = <dt>)` 与仅含所需列的 `Project`，等价于 Parquet 的 PartitionFilters / 列裁剪 ReadSchema；如需原生 PartitionFilters/PushedFilters 证据，在可用 Hadoop 环境用 --backend native 复跑。
@@ -61,6 +61,6 @@ windows 后端物理只读 dt=<dt> 分区文件（Arrow），执行计划显示 
 
 ## 5. 结论模板（数值由实测回填）
 
-- 广播 Join 把司机维表的 Shuffle 消除，执行计划由 SortMergeJoin 变为 BroadcastHashJoin, BroadcastExchange，耗时降幅 19.3%。
-- 小文件数由 198 降到 1，单文件平均大小由 1411.9 提升到 9999.0 字节，下游回读耗时降幅 73.9%。
+- 广播 Join 把司机维表的 Shuffle 消除，执行计划由 SortMergeJoin 变为 BroadcastHashJoin, BroadcastExchange，耗时降幅 18.2%。
+- 小文件数由 199 降到 1，单文件平均大小由 1415.4 提升到 10888.0 字节，下游回读耗时降幅 72.6%。
 - 单日指标计算命中分区过滤与列裁剪，避免扫描 7 天全量明细。

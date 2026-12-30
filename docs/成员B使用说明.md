@@ -9,7 +9,7 @@
 | Java | 17 或 21 的**完整 JDK** | 系统只有 Java 8；已在 `.member-a-runtime\jdk21` 放 Temurin 21.0.13.1（含 `jdk.incubator.vector`）。5 个 PyCharm 运行配置与 `run_b.cmd` 的 `JAVA_HOME` 都指向它。**注意**：PyCharm/Rider 自带的 JBR 是精简运行时，缺 `jdk.incubator.vector`，Spark 4.0 启动会报 `Module jdk.incubator.vector not found`，不能用 |
 | Python | 3.12（成员 A 已验证），3.13 可用 | 本机 3.13.14，已建 `.member-a-runtime\venv` |
 | pyspark 4.0.5 / pyarrow 18.1.0 / duckdb / tzdata / py4j / setuptools | `requirements-windows.txt` | 已装进上述 venv；离线包留在 `.member-a-runtime\wheels\`（本机 pip 直连镜像会 403，故用本地安装）；`.member-a-runtime\python-path.txt` 已指向该解释器，`run.cmd`/`run_b.cmd` 会自动使用 |
-| 数据 | `data/warehouse/...`（被 .gitignore 忽略，clone 里没有） | 已按第 2 节生成 `sample/data` 下 2026-12-01 一天 1 万行样本（ODS 10000 = VALID 9620 + DIRTY 380）；全量 7 天尚未生成 |
+| 数据 | `data/warehouse/...`（被 .gitignore 忽略，clone 里没有） | 已按第 2 节生成 `sample/data` 下 2026-12-01 一天 1 万行样本（ODS 10000 = VALID 9620 + DIRTY 380）；**全量 7 天也已生成**（每天 ODS 80000 = VALID 76960 + DIRTY 3040），B 的 5 个流程已在全量口径实跑通过 |
 
 如需重建环境（项目根目录）：
 
@@ -44,7 +44,7 @@ run.cmd --start-dt 2026-12-01 --end-dt 2026-12-07 --rows-per-day 80000
 | 4 | **Perf Tuning** | `run_b.cmd dws_ads\perf_tuning.py --dt 2026-12-01 --root sample/data` | `evidence/perf/perf_metrics.json` + `plans/` |
 | 5 | **Render Perf Report** | `run_b.cmd dws_ads\render_perf_report.py` | `docs/perf_tuning_report.md` |
 
-**上述 5 个流程已在本机全部实跑通过**：17 项自检（含 GMV 零误差、幂等重跑）全 PASS，`docs/perf_tuning_report.md` 已由实测数据回填。要跑全量时，先用第 2 节第二条命令生成 `data`，再把运行配置里的 `--dt 2026-12-01 --root sample/data` 换成 `--start-dt 2026-12-01 --end-dt 2026-12-07`（调优实验取所选范围最后一天对比）。`Perf Tuning` 配置里已带 `B_SPARK_UI=true`，用于从 Spark UI REST 采 Shuffle 字节；未开启时该项留空，可用 UI 截图替代。
+**上述 5 个流程已在本机全部实跑通过**：17 项自检（含 GMV 零误差、幂等重跑）全 PASS，`docs/perf_tuning_report.md` 已由实测数据回填。全量口径同样已实跑：先按第 2 节第二条命令生成 `data`（7 天 × 8 万行），再把运行配置里的 `--dt 2026-12-01 --root sample/data` 换成 `--start-dt 2026-12-01 --end-dt 2026-12-07`（调优实验取所选范围最后一天 2026-12-07 对比），依次跑 1–5；CSV 落在 `data/export/`（6 表 × 7 天共 42 份）供成员 C 使用，报告为全量实测值。`Perf Tuning` 配置里已带 `B_SPARK_UI=true`，用于从 Spark UI REST 采 Shuffle 字节；未开启时该项留空，可用 UI 截图替代。
 
 常用参数：`--dt` 单日幂等重跑、`--start-dt/--end-dt` 日期范围、`--root` 数据根、`--backend auto|native|windows`（默认 auto：Windows 且无 `HADOOP_HOME` 时走 Arrow 本地后端）、`--parts 4` 落盘前合并的分区数。
 

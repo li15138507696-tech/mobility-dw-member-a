@@ -1,7 +1,13 @@
 {
-  "root": "D:\\workbuddyhuancun\\2026-12-29-16-32-03\\mobility-dw-member-a\\sample\\data",
+  "root": "D:\\workbuddyhuancun\\2026-12-29-16-32-03\\mobility-dw-member-a\\data",
   "dates": [
-    "2026-12-01"
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07"
   ],
   "passed": true,
   "checks": [
@@ -88,8 +94,8 @@
     {
       "name": "idempotent_rerun_by_dt",
       "passed": true,
-      "files_before": 16,
-      "files_after": 16
+      "files_before": 113,
+      "files_after": 113
     }
   ]
 }
